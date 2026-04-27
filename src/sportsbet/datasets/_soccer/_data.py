@@ -19,9 +19,9 @@ from ... import FixturesData, ParamGrid, Schema, TrainData
 from .._base import BaseDataLoader
 from ._utils import OUTPUTS, _read_csv, _read_csvs, _read_urls_content
 
-MODELLING_URL = 'https://github.com/georgedouzas/sports-betting/tree/data/data/soccer/modelling'
-TRAINING_URL = 'https://raw.githubusercontent.com/georgedouzas/sports-betting/data/data/soccer/modelling/{league}_{division}_{year}.csv'
-FIXTURES_URL = 'https://raw.githubusercontent.com/georgedouzas/sports-betting/data/data/soccer/modelling/fixtures.csv'
+MODELLING_URL = "https://github.com/georgedouzas/sports-betting/tree/data/data/soccer/modelling"
+TRAINING_URL = "https://raw.githubusercontent.com/georgedouzas/sports-betting/data/data/soccer/modelling/{league}_{division}_{year}.csv"
+FIXTURES_URL = "https://raw.githubusercontent.com/georgedouzas/sports-betting/data/data/soccer/modelling/fixtures.csv"
 
 
 class SoccerDataLoader(BaseDataLoader):
@@ -46,7 +46,7 @@ class SoccerDataLoader(BaseDataLoader):
             `param_grid` is `None`.
 
         dropped_na_cols_ (pd.Index):
-            The columns with missing values that are dropped.
+            The columns with missing values dropped.
 
         drop_na_thres_(float):
             The checked value of `drop_na_thres`.
@@ -103,60 +103,60 @@ class SoccerDataLoader(BaseDataLoader):
     """
 
     SCHEMA: ClassVar[Schema] = [
-        ('date', np.datetime64),
-        ('league', object),
-        ('division', np.int64),
-        ('year', np.int64),
-        ('home_team', object),
-        ('away_team', object),
-        ('odds__market_maximum__home_win__full_time_goals', float),
-        ('odds__market_maximum__draw__full_time_goals', float),
-        ('odds__market_maximum__away_win__full_time_goals', float),
-        ('odds__market_maximum__over_2.5__full_time_goals', float),
-        ('odds__market_maximum__under_2.5__full_time_goals', float),
-        ('odds__market_average__home_win__full_time_goals', float),
-        ('odds__market_average__draw__full_time_goals', float),
-        ('odds__market_average__away_win__full_time_goals', float),
-        ('odds__market_average__over_2.5__full_time_goals', float),
-        ('odds__market_average__under_2.5__full_time_goals', float),
-        ('home__points__avg', float),
-        ('home__adj_points__avg', float),
-        ('home__goals_for__avg', float),
-        ('home__goals_against__avg', float),
-        ('home__adj_goals_for__avg', float),
-        ('home__adj_goals_against__avg', float),
-        ('home__points__latest_avg', float),
-        ('home__adj_points__latest_avg', float),
-        ('home__goals_for__latest_avg', float),
-        ('home__goals_against__latest_avg', float),
-        ('home__adj_goals_for__latest_avg', float),
-        ('home__adj_goals_against__latest_avg', float),
-        ('away__points__avg', float),
-        ('away__adj_points__avg', float),
-        ('away__goals_for__avg', float),
-        ('away__goals_against__avg', float),
-        ('away__adj_goals_for__avg', float),
-        ('away__adj_goals_against__avg', float),
-        ('away__points__latest_avg', float),
-        ('away__adj_points__latest_avg', float),
-        ('away__goals_for__latest_avg', float),
-        ('away__goals_against__latest_avg', float),
-        ('away__adj_goals_for__latest_avg', float),
-        ('away__adj_goals_against__latest_avg', float),
-        ('target__home_team__full_time_goals', float),
-        ('target__away_team__full_time_goals', float),
-        ('target__home_team__shots', float),
-        ('target__away_team__shots', float),
-        ('target__home_team__shots_on_target', float),
-        ('target__away_team__shots_on_target', float),
-        ('target__home_team__corners', float),
-        ('target__away_team__corners', float),
-        ('target__home_team__fouls_committed', float),
-        ('target__away_team__fouls_committed', float),
-        ('target__home_team__yellow_cards', float),
-        ('target__away_team__yellow_cards', float),
-        ('target__home_team__red_cards', float),
-        ('target__away_team__red_cards', float),
+        ("date", np.datetime64),
+        ("league", object),
+        ("division", np.int64),
+        ("year", np.int64),
+        ("home_team", object),
+        ("away_team", object),
+        ("odds__market_maximum__home_win__full_time_goals", float),
+        ("odds__market_maximum__draw__full_time_goals", float),
+        ("odds__market_maximum__away_win__full_time_goals", float),
+        ("odds__market_maximum__over_2.5__full_time_goals", float),
+        ("odds__market_maximum__under_2.5__full_time_goals", float),
+        ("odds__market_average__home_win__full_time_goals", float),
+        ("odds__market_average__draw__full_time_goals", float),
+        ("odds__market_average__away_win__full_time_goals", float),
+        ("odds__market_average__over_2.5__full_time_goals", float),
+        ("odds__market_average__under_2.5__full_time_goals", float),
+        ("home__points__avg", float),
+        ("home__adj_points__avg", float),
+        ("home__goals_for__avg", float),
+        ("home__goals_against__avg", float),
+        ("home__adj_goals_for__avg", float),
+        ("home__adj_goals_against__avg", float),
+        ("home__points__latest_avg", float),
+        ("home__adj_points__latest_avg", float),
+        ("home__goals_for__latest_avg", float),
+        ("home__goals_against__latest_avg", float),
+        ("home__adj_goals_for__latest_avg", float),
+        ("home__adj_goals_against__latest_avg", float),
+        ("away__points__avg", float),
+        ("away__adj_points__avg", float),
+        ("away__goals_for__avg", float),
+        ("away__goals_against__avg", float),
+        ("away__adj_goals_for__avg", float),
+        ("away__adj_goals_against__avg", float),
+        ("away__points__latest_avg", float),
+        ("away__adj_points__latest_avg", float),
+        ("away__goals_for__latest_avg", float),
+        ("away__goals_against__latest_avg", float),
+        ("away__adj_goals_for__latest_avg", float),
+        ("away__adj_goals_against__latest_avg", float),
+        ("target__home_team__full_time_goals", float),
+        ("target__away_team__full_time_goals", float),
+        ("target__home_team__shots", float),
+        ("target__away_team__shots", float),
+        ("target__home_team__shots_on_target", float),
+        ("target__away_team__shots_on_target", float),
+        ("target__home_team__corners", float),
+        ("target__away_team__corners", float),
+        ("target__home_team__fouls_committed", float),
+        ("target__away_team__fouls_committed", float),
+        ("target__home_team__yellow_cards", float),
+        ("target__away_team__yellow_cards", float),
+        ("target__home_team__red_cards", float),
+        ("target__away_team__red_cards", float),
     ]
     OUTPUTS = OUTPUTS
 
@@ -166,17 +166,18 @@ class SoccerDataLoader(BaseDataLoader):
     @classmethod
     @lru_cache
     def _get_full_param_grid(cls: type[SoccerDataLoader]) -> ParameterGrid:
-        bsObj = BeautifulSoup(_read_urls_content([MODELLING_URL])[0], features='html.parser')
-        element = bsObj.find('script', {'data-target': 'react-app.embeddedData'})
+        bsObj = BeautifulSoup(_read_urls_content([MODELLING_URL])[0], features="html.parser")
+        element = bsObj.find("script", {"data-target": "react-app.embeddedData"})
+
         param_grid = []
-        for item in loads(element.text)['payload']['tree']['items']:
-            if 'fixtures.csv' not in item['path']:
-                league, division, year = item['name'].replace('.csv', '').split('_')
+        for item in loads(element.text)["payload"]["codeViewTreeRoute"]["tree"]["items"]:
+            if "fixtures.csv" not in item["path"]:
+                league, division, year = item["name"].replace(".csv", "").split("_")
                 param_grid.append(
                     {
-                        'league': [league.title() if league.lower() != 'usa' else 'USA'],
-                        'division': [int(division)],
-                        'year': [int(year)],
+                        "league": [league.title() if league.lower() != "usa" else "USA"],
+                        "division": [int(division)],
+                        "year": [int(year)],
                     },
                 )
         return ParameterGrid(param_grid)
@@ -185,18 +186,22 @@ class SoccerDataLoader(BaseDataLoader):
     def _get_data(self: Self) -> pd.DataFrame:
         urls = [TRAINING_URL.format(**params) for params in self.param_grid_]
         training_data = pd.concat(_read_csvs(urls))
-        training_data['fixtures'] = False
+        training_data["fixtures"] = False
         fixtures_data = _read_csv(FIXTURES_URL)
-        fixtures_data['fixtures'] = True
+        fixtures_data["fixtures"] = True
         data = (pd.concat([training_data, fixtures_data]) if not fixtures_data.empty else training_data).reset_index(
             drop=True,
         )
+
         try:
-            data['date'] = pd.to_datetime(data['date'], format='%d/%m/%Y')
+            data["date"] = pd.to_datetime(data["date"], format="%Y-%m-%d").astype(
+                "datetime64[ns]",
+            )  # , infer_datetime_format=True)
         except ValueError:
             with warnings.catch_warnings():
-                warnings.filterwarnings('ignore', category=UserWarning)
-                data['date'] = pd.to_datetime(data['date'], infer_datetime_format=True)
+                warnings.filterwarnings("ignore", category=UserWarning)
+                data["date"] = pd.to_datetime(data["date"])  # , infer_datetime_format=True)
+
         return data
 
     def extract_train_data(

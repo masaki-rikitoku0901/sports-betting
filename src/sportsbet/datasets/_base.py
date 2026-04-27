@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from abc import ABCMeta, abstractmethod
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -18,10 +19,10 @@ from .. import FixturesData, Outputs, Param, ParamGrid, Schema, TrainData
 
 def _create_names_mapping_table(data_source1: pd.DataFrame, data_source2: pd.DataFrame, keys: list) -> pd.DataFrame:
     def _cols(x: str) -> list[str]:
-        return [f'{col}_team{x}' for col in ('home', 'away')]
+        return [f"{col}_team{x}" for col in ("home", "away")]
 
     # Generate teams names combinations
-    names_combinations = data_source1[keys + _cols('')].merge(data_source2[keys + _cols('')], on=keys)
+    names_combinations = data_source1[keys + _cols("")].merge(data_source2[keys + _cols("")], on=keys)
 
     # Calculate similarity index
     similarity = names_combinations.apply(
@@ -31,20 +32,20 @@ def _create_names_mapping_table(data_source1: pd.DataFrame, data_source2: pd.Dat
     )
 
     # Append similarity index
-    names_combinations_similarity = pd.concat([names_combinations[_cols('_x') + _cols('_y')], similarity], axis=1)
+    names_combinations_similarity = pd.concat([names_combinations[_cols("_x") + _cols("_y")], similarity], axis=1)
 
     # Filter correct matches
-    indices = names_combinations_similarity.groupby(_cols('_x')).iloc[0].idxmax().to_numpy()
+    indices = names_combinations_similarity.groupby(_cols("_x")).iloc[0].idxmax().to_numpy()
     names_matching = names_combinations.take(indices)
 
     # Teams matching
-    matching1 = names_matching.loc[:, ['home_team_x', 'home_team_y']].drop_duplicates()
-    matching2 = names_matching.loc[:, ['away_team_x', 'away_team_y']].drop_duplicates()
-    matching1.columns = matching2.columns = cols = ['team1', 'team2']
+    matching1 = names_matching.loc[:, ["home_team_x", "home_team_y"]].drop_duplicates()
+    matching2 = names_matching.loc[:, ["away_team_x", "away_team_y"]].drop_duplicates()
+    matching1.columns = matching2.columns = cols = ["team1", "team2"]
     matching = pd.concat([matching1, matching2])
     similarity = matching.apply(lambda row: SequenceMatcher(None, row.team1, row.team2).ratio(), axis=1)
     names_combinations_similarity = pd.concat([matching, similarity], axis=1).reset_index(drop=True)
-    indices = names_combinations_similarity.groupby('team1').iloc[0].idxmax()
+    indices = names_combinations_similarity.groupby("team1").iloc[0].idxmax()
     names_mapping = names_combinations_similarity.take(indices)[cols].reset_index(drop=True)
 
     return names_mapping
@@ -74,8 +75,8 @@ class BaseDataLoader(metaclass=ABCMeta):
 
     @staticmethod
     def _cols(data: pd.DataFrame, col_type: str) -> list[str]:
-        if col_type == 'input':
-            return [col for col in data.columns if not col.startswith('target')]
+        if col_type == "input":
+            return [col for col in data.columns if not col.startswith("target")]
         return [col for col in data.columns if col.startswith(col_type)]
 
     def _check_param_grid(self: Self) -> Self:
@@ -88,11 +89,14 @@ class BaseDataLoader(metaclass=ABCMeta):
             param_grid_df = self._convert_data_types(pd.DataFrame(ParameterGrid(self.param_grid)))
             available_names = set(full_param_grid_df.columns)
             names = set(param_grid_df.columns)
+
+            logging.info("available_names: %s", available_names)
+
             if not available_names.issuperset(names):
                 error_msg = (
-                    'Parameter grid includes the parameters name(s) '
-                    f'{list(names.difference(available_names))} that are not not '
-                    'allowed by available data.',
+                    "Parameter grid includes the parameters name(s) "
+                    f"{list(names.difference(available_names))} that are not not "
+                    "allowed by available data.",
                 )
                 raise ValueError(error_msg)
 
@@ -104,8 +108,8 @@ class BaseDataLoader(metaclass=ABCMeta):
                 ).merge(full_param_grid_df)
                 if params_df.size == 0:
                     error_msg = (
-                        'Parameter grid includes the parameters value(s) '
-                        f'{params} that are not allowed by available data.',
+                        "Parameter grid includes the parameters value(s) "
+                        f"{params} that are not allowed by available data.",
                     )
                     raise ValueError(error_msg)
                 params_df = pd.DataFrame(params_df).merge(full_param_grid_df)
@@ -132,7 +136,7 @@ class BaseDataLoader(metaclass=ABCMeta):
             if converted_cols:
                 data_converted_cols = data[converted_cols]
                 if data_type is float or data_type is np.int64:
-                    data_converted_cols = data_converted_cols.replace('-', np.nan)
+                    data_converted_cols = data_converted_cols.replace("-", np.nan)
                     data_converted_cols = data_converted_cols.infer_objects().fillna(
                         -1 if data_type is np.int64 else np.nan,
                     )
@@ -147,35 +151,35 @@ class BaseDataLoader(metaclass=ABCMeta):
         """Validate the data."""
         data = self._get_data()
         if not isinstance(data, pd.DataFrame):
-            error_msg = f'Data should be a pandas dataframe. Got {type(data).__name__} instead.'
+            error_msg = f"Data should be a pandas dataframe. Got {type(data).__name__} instead."
             raise TypeError(error_msg)
         if data.size == 0:
-            error_msg = 'Data should be a pandas dataframe with positive size.'
+            error_msg = "Data should be a pandas dataframe with positive size."
             raise ValueError(error_msg)
-        if 'fixtures' not in data.columns or data['fixtures'].dtype.name != 'bool':
+        if "fixtures" not in data.columns or data["fixtures"].dtype.name != "bool":
             error_msg = (
-                'Data should include a boolean column `fixtures` to distinguish between train and fixtures data.'
+                "Data should include a boolean column `fixtures` to distinguish between train and fixtures data."
             )
             raise KeyError(error_msg)
-        if 'date' not in data.columns or data['date'].dtype.name != 'datetime64[ns]':
-            error_msg = 'Data should include a datetime column `date` to represent the date.'
+        if "date" not in data.columns or data["date"].dtype.name != "datetime64[ns]":
+            error_msg = "Data should include a datetime column `date` to represent the date."
             raise KeyError(error_msg)
-        if self.SCHEMA and not {col for col, _ in self.SCHEMA}.issuperset(data.columns.difference(['fixtures'])):
-            error_msg = 'Data contains columns not included in schema.'
+        if self.SCHEMA and not {col for col, _ in self.SCHEMA}.issuperset(data.columns.difference(["fixtures"])):
+            error_msg = "Data contains columns not included in schema."
             raise ValueError(error_msg)
 
         # Reorder columns
-        data = data[[col for col, _ in self.SCHEMA if col in data.columns] + ['fixtures']]
+        data = data[[col for col, _ in self.SCHEMA if col in data.columns] + ["fixtures"]]
 
         # Set date as index
-        data = data.set_index('date').sort_values('date')
+        data = data.set_index("date").sort_values("date")
 
         # Remove missing values of data
         data = data[~data.index.isna()]
 
         # Check consistency with available parameters
-        mask = data['fixtures']
-        train_data = data[~mask].drop(columns=['fixtures'])
+        mask = data["fixtures"]
+        train_data = data[~mask].drop(columns=["fixtures"])
         full_param_grid_df = pd.DataFrame(self._get_full_param_grid())
         param_grid_df = full_param_grid_df[
             [col for col in full_param_grid_df.columns if col in train_data.columns]
@@ -184,27 +188,27 @@ class BaseDataLoader(metaclass=ABCMeta):
         try:
             pd.testing.assert_frame_equal(train_data_params.merge(param_grid_df), train_data_params, check_dtype=False)
         except AssertionError as e:
-            error_msg = 'The raw data and available parameters are incompatible.'
+            error_msg = "The raw data and available parameters are incompatible."
             raise ValueError(error_msg) from e
 
         return data
 
     def _extract_train_data(self: Self, data: pd.DataFrame) -> pd.DataFrame:
-        data = data[~data['fixtures']].drop(columns=['fixtures'])
-        data = data.reset_index().merge(pd.DataFrame(self.param_grid_)).set_index('date').sort_index()
+        data = data[~data["fixtures"]].drop(columns=["fixtures"])
+        data = data.reset_index().merge(pd.DataFrame(self.param_grid_)).set_index("date").sort_index()
         return data
 
     def _check_dropped_na_cols(self: Self, data: pd.DataFrame, drop_na_thres: float) -> Self:
         thres = int(data.shape[0] * drop_na_thres)
-        dropped_all_na_cols = data.columns.difference(data.dropna(axis=1, how='all').columns)
+        dropped_all_na_cols = data.columns.difference(data.dropna(axis=1, how="all").columns)
         dropped_thres_na_cols = data.columns.difference(data.dropna(axis=1, thresh=thres).columns)
         dropped_na_cols = dropped_all_na_cols.union(dropped_thres_na_cols)
         self.dropped_na_cols_ = pd.Index(
-            [col for col in data.columns if col in dropped_na_cols and col not in self._cols(data, 'target')],
+            [col for col in data.columns if col in dropped_na_cols and col not in self._cols(data, "target")],
             dtype=object,
         )
-        if self._cols(data, 'input') == self.dropped_na_cols_.tolist():
-            error_msg = 'All input columns were removed. Set `drop_na_thres` parameter to a lower value.'
+        if self._cols(data, "input") == self.dropped_na_cols_.tolist():
+            error_msg = "All input columns were removed. Set `drop_na_thres` parameter to a lower value."
             raise ValueError(error_msg)
         return self
 
@@ -260,15 +264,15 @@ class BaseDataLoader(metaclass=ABCMeta):
         data = self._extract_train_data(data)
 
         # Check dropped columns
-        self.drop_na_thres_ = check_scalar(drop_na_thres, 'drop_na_thres', float, min_val=0.0, max_val=1.0)
+        self.drop_na_thres_ = check_scalar(drop_na_thres, "drop_na_thres", float, min_val=0.0, max_val=1.0)
         self._check_dropped_na_cols(data, drop_na_thres)
 
         # Check odds type
-        dropped_all_na_cols = data.columns.difference(data.dropna(axis=1, how='all').columns)
-        odds_types = sorted({col.split('__')[1] for col in self._cols(data, 'odds') if col not in dropped_all_na_cols})
+        dropped_all_na_cols = data.columns.difference(data.dropna(axis=1, how="all").columns)
+        odds_types = sorted({col.split("__")[1] for col in self._cols(data, "odds") if col not in dropped_all_na_cols})
         if odds_type is not None and odds_type not in odds_types:
             error_msg = (
-                f'Parameter `odds_type` should be a prefix of available odds columns. Got `{odds_type}` instead.'
+                f"Parameter `odds_type` should be a prefix of available odds columns. Got `{odds_type}` instead."
             )
             if isinstance(odds_type, str):
                 raise ValueError(error_msg)
@@ -277,9 +281,9 @@ class BaseDataLoader(metaclass=ABCMeta):
         self.odds_type_ = odds_type
 
         # Extract input, odds and output columns
-        output_keys = [col.split('__')[1:] for col, _ in self.OUTPUTS]
-        target_keys = [col.split('__')[2:] for col in self._cols(data, 'target')]
-        odds_keys = [col.split('__')[2:] for col in self._cols(data, 'odds') if col.split('__')[1] == self.odds_type_]
+        output_keys = [col.split("__")[1:] for col, _ in self.OUTPUTS]
+        target_keys = [col.split("__")[2:] for col in self._cols(data, "target")]
+        odds_keys = [col.split("__")[2:] for col in self._cols(data, "odds") if col.split("__")[1] == self.odds_type_]
         output_keys = [
             key
             for key in (odds_keys if self.odds_type_ is not None else output_keys)
@@ -287,24 +291,24 @@ class BaseDataLoader(metaclass=ABCMeta):
         ]
         target_output_keys = list({key for *_, key in output_keys})
         self.input_cols_ = pd.Index(
-            [col for col in self._cols(data, 'input') if col not in self.dropped_na_cols_],
+            [col for col in self._cols(data, "input") if col not in self.dropped_na_cols_],
             dtype=object,
         )
         self.odds_cols_ = pd.Index(
-            [f'odds__{self.odds_type_}__{key1}__{key2}' for key1, key2 in output_keys if self.odds_type_ is not None],
+            [f"odds__{self.odds_type_}__{key1}__{key2}" for key1, key2 in output_keys if self.odds_type_ is not None],
             dtype=object,
         )
         self.output_cols_ = pd.Index(
-            [f'output__{key1}__{key2}' for key1, key2 in output_keys if key2 in target_output_keys],
+            [f"output__{key1}__{key2}" for key1, key2 in output_keys if key2 in target_output_keys],
             dtype=object,
         )
         self.target_cols_ = pd.Index(
-            [col for col in self._cols(data, 'target') if col.split('__')[-1] in target_output_keys],
+            [col for col in self._cols(data, "target") if col.split("__")[-1] in target_output_keys],
             dtype=object,
         )
 
         # Remove missing target data
-        data = data.dropna(subset=self.target_cols_, how='any')
+        data = data.dropna(subset=self.target_cols_, how="any")
 
         # Convert data types
         data = self._convert_data_types(data)
@@ -321,8 +325,8 @@ class BaseDataLoader(metaclass=ABCMeta):
         O_train = data[self.odds_cols_].reset_index(drop=True) if self.odds_type_ is not None else None
 
         self.train_data_ = data[self.input_cols_], Y_train, O_train
-        if hasattr(self, 'fixtures_data_'):
-            delattr(self, 'fixtures_data_')
+        if hasattr(self, "fixtures_data_"):
+            delattr(self, "fixtures_data_")
 
         return self.train_data_
 
@@ -353,20 +357,20 @@ class BaseDataLoader(metaclass=ABCMeta):
                 corresponding odds `O`, respectively.
         """
         # Extract fixtures data
-        if not hasattr(self, 'train_data_'):
-            error_msg = 'Extract the training data before extracting the fixtures data.'
+        if not hasattr(self, "train_data_"):
+            error_msg = "Extract the training data before extracting the fixtures data."
             raise AttributeError(error_msg)
 
         data = self._validate_data()
 
         # Extract fixtures data
-        data = data[data['fixtures']].drop(columns=['fixtures'])
+        data = data[data["fixtures"]].drop(columns=["fixtures"])
 
         # Convert data types
         data = self._convert_data_types(data)
 
         # Remove past data
-        data = data.loc[data.index >= pd.Timestamp(pd.to_datetime('today').date())]
+        data = data.loc[data.index >= pd.Timestamp(pd.to_datetime("today").date())]
 
         # Extract odds
         O_fix = data[self.odds_cols_].reset_index(drop=True) if self.odds_type_ is not None else None
@@ -386,7 +390,7 @@ class BaseDataLoader(metaclass=ABCMeta):
             self:
                 The dataloader object.
         """
-        with Path(path).open('wb') as file:
+        with Path(path).open("wb") as file:
             cloudpickle.dump(self, file)
         return self
 
@@ -406,7 +410,7 @@ class BaseDataLoader(metaclass=ABCMeta):
         all_params = sorted(
             full_param_grid,
             key=lambda params: tuple(
-                params.get(name, '' if dict(cls.SCHEMA)[name] is object else 0) for name in params_names
+                params.get(name, "" if dict(cls.SCHEMA)[name] is object else 0) for name in params_names
             ),
         )
         return all_params
@@ -431,9 +435,9 @@ class BaseDataLoader(metaclass=ABCMeta):
         data = self._extract_train_data(data)
 
         # Drop columns with only missing values
-        dropped_all_na_cols = data.columns.difference(data.dropna(axis=1, how='all').columns)
+        dropped_all_na_cols = data.columns.difference(data.dropna(axis=1, how="all").columns)
 
-        return sorted({col.split('__')[1] for col in self._cols(data, 'odds') if col not in dropped_all_na_cols})
+        return sorted({col.split("__")[1] for col in self._cols(data, "odds") if col not in dropped_all_na_cols})
 
 
 def load_dataloader(path: str) -> BaseDataLoader:
@@ -447,6 +451,6 @@ def load_dataloader(path: str) -> BaseDataLoader:
         dataloader:
             The dataloader object.
     """
-    with Path(path).open('rb') as file:
+    with Path(path).open("rb") as file:
         dataloader = cloudpickle.load(file)
     return dataloader
